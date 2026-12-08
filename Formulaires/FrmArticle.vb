@@ -1,10 +1,6 @@
 ﻿Imports System.Globalization
 
-''' <summary>
-''' FORMULAIRE - Interface uniquement.
-''' Ne communique qu'avec le Manager (classe Article) : aucun SQL, aucune connexion ici.
-''' Les contrôles sont créés par code dans ConstruireInterface().
-''' </summary>
+
 Public Class FrmArticle
 
     Private txtId As TextBox
@@ -152,7 +148,6 @@ Public Class FrmArticle
         MettreAJourBoutons()
     End Sub
 
-    ''' <summary>Ajouter n'est possible qu'en mode "nouveau" ; Modifier et Supprimer qu'avec un article sélectionné.</summary>
     Private Sub MettreAJourBoutons()
         Dim selectionne As Boolean = (txtId.Text.Length > 0)
         btnAjouter.Enabled = Not selectionne
@@ -160,7 +155,7 @@ Public Class FrmArticle
         btnSupprimer.Enabled = selectionne
     End Sub
 
-    ''' <summary>Convertit le texte du prix en nombre. Affiche un message et retourne False si invalide.</summary>
+
     Private Function LirePrix(ByRef prix As Decimal) As Boolean
         Dim texte As String = txtPrix.Text.Trim().Replace(" ", "")
         If Decimal.TryParse(texte, NumberStyles.Number, CultureInfo.CurrentCulture, prix) Then Return True
