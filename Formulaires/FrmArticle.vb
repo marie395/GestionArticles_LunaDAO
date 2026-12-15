@@ -1,6 +1,10 @@
 ﻿Imports System.Globalization
 
-
+''' <summary>
+''' FORMULAIRE - Interface uniquement.
+''' Ne communique qu'avec le Manager (classe Article) : aucun SQL, aucune connexion ici.
+''' Les contrôles sont créés par code dans ConstruireInterface().
+''' </summary>
 Public Class FrmArticle
 
     Private txtId As TextBox
@@ -148,6 +152,7 @@ Public Class FrmArticle
         MettreAJourBoutons()
     End Sub
 
+    ''' <summary>Ajouter n'est possible qu'en mode "nouveau" ; Modifier et Supprimer qu'avec un article sélectionné.</summary>
     Private Sub MettreAJourBoutons()
         Dim selectionne As Boolean = (txtId.Text.Length > 0)
         btnAjouter.Enabled = Not selectionne
@@ -155,13 +160,44 @@ Public Class FrmArticle
         btnSupprimer.Enabled = selectionne
     End Sub
 
+    ''' <summary>
+    ''' Contrôle de saisie côté interface (complète la validation du Manager, qui reste la référence).
+    ''' Vérifie dans l'ordre : code, désignation, prix. Affiche un message explicite et place le curseur
+    ''' sur le premier champ à corriger. Retourne True si tout est correct.
+    ''' </summary>
+    Private Function ValiderSaisie(ByRef prix As Decimal) As Boolean
+        If txtCode.Text.Trim().Length = 0 Then
+            Avertir("Le code de l'article est obligatoire. Veuillez le renseigner.", txtCode)
+            Return False
+        End If
+        If txtDesignation.Text.Trim().Length = 0 Then
+            Avertir("La désignation de l'article est obligatoire. Veuillez la renseigner.", txtDesignation)
+            Return False
+        End If
+        If txtPrix.Text.Trim().Length = 0 Then
+            Avertir("Le prix de l'article est obligatoire. Veuillez le renseigner.", txtPrix)
+            Return False
+        End If
+        If Not LirePrix(prix) Then
+            Avertir("Le prix saisi n'est pas un nombre valide.", txtPrix)
+            Return False
+        End If
+        If prix < 0 Then
+            Avertir("Le prix doit être supérieur ou égal à zéro.", txtPrix)
+            Return False
+        End If
+        Return True
+    End Function
 
+    Private Sub Avertir(ByVal message As String, ByVal champ As TextBox)
+        MessageBox.Show(message, "Champ à compléter", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+        champ.Focus()
+    End Sub
+
+    ''' <summary>Convertit le texte du prix en nombre. Retourne False si ce n'est pas un nombre.</summary>
     Private Function LirePrix(ByRef prix As Decimal) As Boolean
         Dim texte As String = txtPrix.Text.Trim().Replace(" ", "")
-        If Decimal.TryParse(texte, NumberStyles.Number, CultureInfo.CurrentCulture, prix) Then Return True
-        MessageBox.Show("Le prix saisi n'est pas un nombre valide.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-        txtPrix.Focus()
-        Return False
+        Return Decimal.TryParse(texte, NumberStyles.Number, CultureInfo.CurrentCulture, prix)
     End Function
 
 #End Region
@@ -180,7 +216,7 @@ Public Class FrmArticle
 
     Private Sub btnAjouter_Click(ByVal sender As Object, ByVal e As EventArgs) Handles btnAjouter.Click
         Dim prix As Decimal
-        If Not LirePrix(prix) Then Return
+        If Not ValiderSaisie(prix) Then Return
         Try
             Article.Ajouter(txtCode.Text, txtDesignation.Text, prix)
             MessageBox.Show("Article ajouté avec succès.", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information)
@@ -197,7 +233,7 @@ Public Class FrmArticle
             Return
         End If
         Dim prix As Decimal
-        If Not LirePrix(prix) Then Return
+        If Not ValiderSaisie(prix) Then Return
         Try
             Article.Modifier(Integer.Parse(txtId.Text), txtCode.Text, txtDesignation.Text, prix)
             MessageBox.Show("Article modifié avec succès.", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information)

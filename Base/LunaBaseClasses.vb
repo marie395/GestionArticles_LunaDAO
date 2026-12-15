@@ -65,7 +65,7 @@ Public Class LunaContext
 		If ConnString.Length Then
 			Connectionstring = ConnString
 		Else
-						Connectionstring = "Data Source=localhost\SQLEXPRESS;Initial Catalog=GESTION_ARTICLES;Integrated Security=True"
+						Connectionstring = System.Configuration.ConfigurationManager.ConnectionStrings("GestionArticles").ConnectionString
 					End If
 		OpenConn(Connectionstring)
 	End If
@@ -124,7 +124,7 @@ Public Sub New()
 	If Not DbConnection Is Nothing Then
 		_cn = DbConnection
 	Else
-				_ConnectionString = "Data Source=localhost\SQLEXPRESS;Initial Catalog=GESTION_ARTICLES;Integrated Security=True"
+				_ConnectionString = System.Configuration.ConfigurationManager.ConnectionStrings("GestionArticles").ConnectionString
 				OpenDBConnection()
 		_ConnAdHoc = true
 	End If
